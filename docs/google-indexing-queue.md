@@ -1,5 +1,5 @@
 # Google indexing queue
-Last checked: 2026-11-25 (Coverage report remains updated Nov 16: 106 indexed and 156 not indexed across 6 reasons. Sitemap read Nov 25: Success, 141 discovered pages, 0 videos. URL Inspection on Nov 25 confirms the operator-training checklist is indexed; it was last crawled Nov 3. No indexing request was made.)
+Last checked: 2026-11-30 (Coverage report updated Nov 27: 106 indexed and 159 not indexed across 6 reasons. Sitemap read Nov 29: Success, 144 discovered pages, 0 videos. URL Inspection on Nov 30 says the Nov 29 sports-arena article is not indexed because Google cannot recognize the URL; no referring sitemap was detected in the inspection. No indexing request was made.)
 
 ## Verified indexed
 
@@ -21,6 +21,9 @@ Last checked: 2026-11-25 (Coverage report remains updated Nov 16: 106 indexed an
 - `https://www.boholvending.com/insights/us-micro-market-workplace-vending-trends`
 
 ## Pending indexing
+
+- `https://www.boholvending.com/insights/rv-park-campsite-vending-machine-guide` — promoted from the scheduled queue on 2026-11-30 to meet the daily publishing cadence; local production build and route/metadata/schema/image/sitemap/robots checks passed. Production deployment and Search Console inspection are pending; no indexing request was submitted.
+- `https://www.boholvending.com/insights/sports-arena-vending-machine-buyer-guide` — published and production-verified 2026-11-29; read-only Search Console URL Inspection on 2026-11-30 reported “Google cannot recognize this URL” and no referring sitemap. The production sitemap includes the URL. No indexing request was submitted; sitemap presence is not indexing confirmation.
 
 - `https://www.boholvending.com/insights/eyelash-vending-machine-buyer-guide` — published and production-verified 2026-11-07; article, image, metadata, canonical, Article/FAQ Schema, internal/external links, sitemap, robots and 390px checks passed. Authenticated Search Console inspection is pending and no indexing request was submitted; publication and sitemap inclusion are not proof of indexing.
 
