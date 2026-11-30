@@ -22,7 +22,7 @@ Last checked: 2026-11-30 (Coverage report updated Nov 27: 106 indexed and 159 no
 
 ## Pending indexing
 
-- `https://www.boholvending.com/insights/rv-park-campsite-vending-machine-guide` — promoted from the scheduled queue on 2026-11-30 to meet the daily publishing cadence; local production build and route/metadata/schema/image/sitemap/robots checks passed. Production deployment and Search Console inspection are pending; no indexing request was submitted.
+- `https://www.boholvending.com/insights/rv-park-campsite-vending-machine-guide` — promoted from the scheduled queue on 2026-11-30 to meet the daily publishing cadence. Production deployment succeeded (GitHub Actions run 46329304162); page, image, robots.txt and sitemap returned 200, and the sitemap includes the URL. Post-deployment Search Console inspection and 390px visual validation could not be completed because the authenticated browser timed out. Actual indexing status is unknown; no indexing request was submitted.
 - `https://www.boholvending.com/insights/sports-arena-vending-machine-buyer-guide` — published and production-verified 2026-11-29; read-only Search Console URL Inspection on 2026-11-30 reported “Google cannot recognize this URL” and no referring sitemap. The production sitemap includes the URL. No indexing request was submitted; sitemap presence is not indexing confirmation.
 
 - `https://www.boholvending.com/insights/eyelash-vending-machine-buyer-guide` — published and production-verified 2026-11-07; article, image, metadata, canonical, Article/FAQ Schema, internal/external links, sitemap, robots and 390px checks passed. Authenticated Search Console inspection is pending and no indexing request was submitted; publication and sitemap inclusion are not proof of indexing.
