@@ -108,5 +108,5 @@ Only move a URL to “Verified indexed” after it is confirmed in Google Search
 
 ## Pending indexing (updated 2026-12-05)
 
-- `https://www.boholvending.com/products/countertop-vape-display-stand` — standalone CMS product page and seven concept image assets prepared 2026-12-05; waiting for production deployment and post-deployment verification. Actual Google index status unknown; no indexing request submitted.
-- `https://www.boholvending.com/insights/countertop-vape-display-stand-buyer-guide` — distinct paired procurement guide prepared 2026-12-05; waiting for production deployment and post-deployment verification. Actual Google index status unknown; no indexing request submitted.
+- `https://www.boholvending.com/products/countertop-vape-display-stand` — standalone product page production-verified 2026-12-05 after successful Deploy BOHOL run #234 (`47471354942`); page and seven WebP images return 200, canonical is correct, and the URL is in the sitemap. Actual Google index status unknown; no indexing request submitted.
+- `https://www.boholvending.com/insights/countertop-vape-display-stand-buyer-guide` — paired procurement guide production-verified 2026-12-05 after successful Deploy BOHOL run #234 (`47471354942`); page returns 200 with correct canonical and Article/FAQ JSON-LD, and the URL is in the sitemap. Actual Google index status unknown; no indexing request submitted.
