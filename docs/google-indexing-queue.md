@@ -105,3 +105,8 @@ Only move a URL to “Verified indexed” after it is confirmed in Google Search
 - On Nov 16, the first ten current 404 examples sampled under `/zh/insights/` returned HTTP 404. These English-only article paths are not in the sitemap; the sitemap currently includes only translated Chinese insights. They may be stale crawl examples. Keep them under investigation; do not mass-redirect absent evidence of intended translations or inbound links. Check source links and re-evaluate after a later Google crawl.
 - Latest confirmed URL status remains `/vending-machines/vape-vending-machine` inspected Nov 14 as “URL is on Google.” No new URL Inspection or indexing request was performed during this weekly review.
 - `https://www.boholvending.com/insights/uk-vape-vending-machine-ban-buyer-guide` — published and production-verified 2026-11-26; page, image, robots and sitemap return 200, and the URL is present in the sitemap. Search Console URL Inspection is still pending; actual Google index status is unknown, and no indexing request has been submitted.
+
+## Pending indexing (updated 2026-12-05)
+
+- `https://www.boholvending.com/products/countertop-vape-display-stand` — standalone CMS product page and seven concept image assets prepared 2026-12-05; waiting for production deployment and post-deployment verification. Actual Google index status unknown; no indexing request submitted.
+- `https://www.boholvending.com/insights/countertop-vape-display-stand-buyer-guide` — distinct paired procurement guide prepared 2026-12-05; waiting for production deployment and post-deployment verification. Actual Google index status unknown; no indexing request submitted.

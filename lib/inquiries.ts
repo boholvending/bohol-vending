@@ -9,6 +9,7 @@ export type Inquiry = {
   source: "quote-form" | "chat-contact";
   name: string;
   email: string;
+  whatsapp: string;
   company: string;
   market: string;
   machine: string;
@@ -38,6 +39,7 @@ export async function saveInquiry(input: Partial<Inquiry>) {
     source: input.source === "chat-contact" ? "chat-contact" : "quote-form",
     name: clean(input.name, 120),
     email: clean(input.email, 180).toLowerCase(),
+    whatsapp: clean(input.whatsapp, 32),
     company: clean(input.company, 160),
     market: clean(input.market, 120),
     machine: clean(input.machine, 160),
@@ -53,8 +55,11 @@ export async function saveInquiry(input: Partial<Inquiry>) {
     userAgent: clean(input.userAgent, 500),
     ip: clean(input.ip, 80),
   };
-  if (!inquiry.name || !inquiry.email || !inquiry.message) throw new Error("Missing required fields");
+  if (!inquiry.name || !inquiry.email || !inquiry.whatsapp || !inquiry.message) throw new Error("Missing required fields");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inquiry.email)) throw new Error("Invalid email");
+  const whatsappDigits = inquiry.whatsapp.replace(/\D/g, "");
+  if (whatsappDigits.length < 8 || whatsappDigits.length > 15 || !/^[+\d\s().-]+$/.test(inquiry.whatsapp)) throw new Error("Invalid WhatsApp number");
+  inquiry.whatsapp = `+${whatsappDigits}`;
   await mkdir(dirname(storageFile), { recursive: true, mode: 0o700 });
   await appendFile(/*turbopackIgnore: true*/ storageFile, `${JSON.stringify(inquiry)}\n`, { encoding: "utf8", mode: 0o600 });
   return inquiry;

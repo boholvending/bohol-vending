@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { products as translatedProducts } from "@/lib/content";
-import { getNews, getProducts } from "@/lib/keystatic-content";
+import { getAllProducts, getNews } from "@/lib/keystatic-content";
 import { siteUrl } from "@/lib/seo";
 import { sectionDetails } from "@/lib/section-details";
 import { stories } from "@/lib/stories";
@@ -9,7 +9,7 @@ import { insightArticles } from "@/lib/insight-articles";
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, news] = await Promise.all([getProducts(), getNews()]);
+  const [products, news] = await Promise.all([getAllProducts(), getNews()]);
   const sharedRoutes = [
     "", "about", "contact", "vending-machines",
     ...Object.keys(sectionDetails),
@@ -17,9 +17,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...Object.keys(stories.insights).map(slug => `insights/${slug}`),
   ];
   const englishRoutes = new Set([
-    "vending",
+    "vending", "products",
     ...sharedRoutes,
-    ...products.map(product => `vending-machines/${product.slug}`),
+    ...products.map(product => `${product.routeType === "standalone-product" ? "products" : "vending-machines"}/${product.slug}`),
     ...insightArticles.map(article => `insights/${article.slug}`),
     ...news.map(article => `insights/${article.slug}`),
   ]);

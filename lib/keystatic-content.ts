@@ -15,6 +15,7 @@ export type ProductRecord = {
   features: readonly string[];
   specifications?: readonly { readonly key: string; readonly value: string }[];
   status?: string;
+  routeType?: string;
   sortOrder?: number | null;
   publishedAt?: string | null;
   marketRegions?: readonly string[];
@@ -52,6 +53,7 @@ type SanityProduct = {
   gallery?: unknown[];
   features?: string[];
   status?: string;
+  routeType?: string;
   marketRegions?: string[];
   buyerTypes?: string[];
   priceMode?: string;
@@ -85,6 +87,7 @@ const sanityProductProjection = `{
   gallery,
   features,
   status,
+  routeType,
   "marketRegions": geoMarkets,
   buyerTypes,
   priceMode,
@@ -134,6 +137,7 @@ function productFromEntry(slug: string, entry: Awaited<ReturnType<typeof reader.
     image: entry.coverImage || entry.existingImage || "/images/hero/vape-machine.webp",
     features: [...attributes.map((item) => `${item.name}: ${item.value}`), ...specifications.map((item) => `${item.key}: ${item.value}`), ...(entry.highlights || []).map(item => item.title)],
     status: entry.status,
+    routeType: entry.routeType || "vending-machine",
     sortOrder: entry.sortOrder,
     publishedAt: entry.publishedAt,
     marketRegions: entry.marketRegions,
@@ -176,6 +180,7 @@ function productFromSanity(entry: SanityProduct): ProductRecord {
     image,
     features: [...(entry.features || []), ...attributes.map((item) => `${item.name}: ${item.value}`), ...specifications.map((item) => `${item.key}: ${item.value}`)],
     status: entry.status,
+    routeType: entry.routeType || "vending-machine",
     marketRegions: entry.marketRegions,
     buyerTypes: entry.buyerTypes,
     gallery,
@@ -202,10 +207,18 @@ function productFromSanity(entry: SanityProduct): ProductRecord {
   };
 }
 
-export async function getProducts(): Promise<ProductRecord[]> {
+export async function getAllProducts(): Promise<ProductRecord[]> {
   if (sanityConfigured && sanity) {
     const records = await sanity.fetch<SanityProduct[]>(`*[_type == "product" && status == "published"] | order(name asc) ${sanityProductProjection}`);
-    if (records.length) return records.map(productFromSanity);
+    if (records.length) {
+      const localRecords = await reader.collections.products.all();
+      const localProducts = localRecords
+        .map(({ slug, entry }) => productFromEntry(slug, entry))
+        .filter((product): product is ProductRecord => product !== null && product.status !== "draft");
+      const merged = new Map(records.map((entry) => [entry.slug, productFromSanity(entry)]));
+      for (const product of localProducts) merged.set(product.slug, product);
+      return [...merged.values()].sort((a, b) => (b.publishedAt || "").localeCompare(a.publishedAt || "") || (a.sortOrder ?? 100) - (b.sortOrder ?? 100) || a.name.localeCompare(b.name));
+    }
   }
   const records = await reader.collections.products.all();
   if (!records.length) return fallbackProducts;
@@ -214,6 +227,10 @@ export async function getProducts(): Promise<ProductRecord[]> {
     .filter((product): product is ProductRecord => Boolean(product))
     .filter((product) => product.status !== "draft")
     .sort((a, b) => (b.publishedAt || "").localeCompare(a.publishedAt || "") || (a.sortOrder ?? 100) - (b.sortOrder ?? 100) || a.name.localeCompare(b.name));
+}
+
+export async function getProducts(): Promise<ProductRecord[]> {
+  return (await getAllProducts()).filter((product) => product.routeType !== "standalone-product");
 }
 
 export async function getProduct(slug: string): Promise<ProductRecord | null> {
@@ -260,7 +277,7 @@ export async function getNewsArticle(slug: string) {
 export async function getAdminContent() {
   const [products, news] = await Promise.all([reader.collections.products.all(), reader.collections.news.all()]);
   return {
-    products: products.map(({slug, entry}) => ({slug, title:entry.name, status:entry.status, category:categoryLabel(entry.category)})),
+    products: products.map(({slug, entry}) => ({slug, title:entry.name, status:entry.status, category:categoryLabel(entry.category), routeType:entry.routeType || "vending-machine"})),
     news: news.map(({slug, entry}) => ({slug, title:entry.title, status:entry.status, category:entry.status === "scheduled" ? (entry.publishAt || entry.publishedAt) : entry.publishedAt})),
   };
 }

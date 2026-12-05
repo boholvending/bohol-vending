@@ -48,6 +48,7 @@ export function QuoteForm({ locale = "en", productName = "" }: { locale?: "en" |
     <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" />
     <div><label htmlFor="quote-name">{zh ? "姓名 *" : "Full name *"}</label><input id="quote-name" required name="Name" autoComplete="name" maxLength={120}/></div>
     <div><label htmlFor="quote-email">{zh ? "工作邮箱 *" : "Business email *"}</label><input id="quote-email" required type="email" name="Email" autoComplete="email" maxLength={180}/></div>
+    <div><label htmlFor="quote-whatsapp">WhatsApp *</label><input id="quote-whatsapp" required type="tel" name="WhatsApp" autoComplete="tel" inputMode="tel" maxLength={32} pattern="[+0-9 ().-]{8,32}" title={zh ? "请填写含国家区号的 WhatsApp 号码" : "Enter a WhatsApp number with country code"} placeholder={zh ? "例如 +86 191 2883 9757" : "For example, +86 191 2883 9757"}/></div>
     <div><label htmlFor="quote-company">{zh ? "公司" : "Company"}</label><input id="quote-company" name="Company" autoComplete="organization" maxLength={160}/></div>
     <div><label htmlFor="quote-country">{zh ? "目标国家 / 市场 *" : "Country / market *"}</label><input id="quote-country" required name="Market" autoComplete="country-name" maxLength={120}/></div>
     {productName ? <div className="full"><label htmlFor="quote-product">{zh ? "咨询产品" : "Selected product"}</label><input id="quote-product" name="Machine" value={productName} readOnly /></div> : (

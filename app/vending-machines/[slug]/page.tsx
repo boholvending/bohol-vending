@@ -28,13 +28,13 @@ function productImageAlt(src: string, fallback: string) {
 }
 
 export async function generateStaticParams() {
-  return (await getProducts()).map((product) => ({ slug: product.slug }));
+  return (await getProducts()).filter((product) => product.routeType !== "standalone-product").map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProduct(slug);
-  if (!product) return {};
+  if (!product || product.routeType === "standalone-product") return {};
   const title = product.seoTitle || `${product.name} | BOHOL`;
   const description = product.seoDescription || `${product.summary} Built and configured by BOHOL for brands, distributors and operators worldwide.`;
   const image = product.ogImage || product.image;
@@ -76,7 +76,7 @@ function labelList(values?: readonly string[]) {
 export default async function Product({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = await getProduct(slug);
-  if (!product) notFound();
+  if (!product || product.routeType === "standalone-product") notFound();
   const faq = getProductFaq(product.faq);
   const gallery = [...new Set([product.image, ...(product.gallery || [])].filter(Boolean))].map((src, index) => ({ src, alt: productImageAlt(src, index === 0 ? product.name : `${product.name} product detail ${index + 1}`) }));
   const highlights = product.highlights?.length ? product.highlights : product.features.slice(0, 3).map((feature) => ({ title: feature.split(":")[0], description: feature.includes(":") ? feature.split(":").slice(1).join(":").trim() : "Configured by BOHOL engineering for production-ready vending projects." }));
@@ -141,6 +141,7 @@ export default async function Product({ params }: { params: Promise<{ slug: stri
         {!!planningResources.length && <div className="product-planning-resources"><h3>Plan the project before quotation</h3><p>Use these buyer resources to prepare site and payment details for a configuration review.</p><div>{planningResources.map((resource) => <Link key={resource.href} href={resource.href}><span>{resource.title}</span><small>{resource.description}</small><ArrowUpRight size={16} /></Link>)}</div></div>}
       </div>
     </section>
+    {slug === "vape-vending-machine" && <section className="product-quick-details"><div className="product-faq-panel"><h2>Retail display fixture</h2><p>Need a countertop presentation fixture instead of automated dispensing? BOHOL lists a separate, quote-based <Link href="/products/countertop-vape-display-stand">countertop vape display stand concept</Link>. It is not a vending machine; dimensions, materials and commercial terms require written confirmation.</p></div></section>}
     <EnquirySection productName={product.name} />
   </SiteShell>;
 }

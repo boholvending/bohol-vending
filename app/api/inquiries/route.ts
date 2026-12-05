@@ -54,6 +54,7 @@ export async function POST(request: NextRequest) {
       source: value("Source") === "chat-contact" ? "chat-contact" : "quote-form",
       name: value("Name", "name"),
       email: value("Email", "email"),
+      whatsapp: value("WhatsApp", "whatsapp"),
       company: value("Company"),
       market: value("Market"),
       machine: value("Machine"),
@@ -71,7 +72,7 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ success: true, id: inquiry.id });
   } catch (error) {
-    if (error instanceof Error && ["Missing required fields", "Invalid email"].includes(error.message)) return NextResponse.json({ success: false, message: error.message }, { status: 400 });
+    if (error instanceof Error && ["Missing required fields", "Invalid email", "Invalid WhatsApp number"].includes(error.message)) return NextResponse.json({ success: false, message: error.message }, { status: 400 });
     console.error("Inquiry storage failed", error);
     return NextResponse.json({ success: false, message: "Submission failed" }, { status: 500 });
   }
