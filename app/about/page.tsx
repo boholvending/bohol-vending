@@ -12,17 +12,34 @@ import teamCustomization from "@/public/images/partnerships/bohol-team-customiza
 import s from "./company.module.css";
 
 export const metadata: Metadata = {
-  title: "About BOHOL | Vending Machine Factory in Guangzhou",
+  title: "About BOHOL — Vending Machine Factory in Guangzhou",
   description: "Explore BOHOL’s Guangzhou factory, production workshop, credentials and exhibition gallery. OEM/ODM vending machines configured for international markets.",
-  alternates: { canonical: "/about" },
+  alternates: {
+    canonical: "/about",
+    languages: { en: "/about", "zh-CN": "/zh/about", "x-default": "/about" },
+  },
   keywords: ["BOHOL vending machine manufacturer", "vending machine factory Guangzhou", "OEM ODM vending machines", "global vending machine supplier", "Panyu China manufacturing"],
-  openGraph: { title: "Meet BOHOL. Your vending manufacturing partner.", images: ["/images/bohol-guangzhou-factory.webp"] },
+  openGraph: {
+    url: "https://www.boholvending.com/about",
+    title: "Meet BOHOL. Your vending manufacturing partner.",
+    description: "Explore BOHOL’s Guangzhou factory, production workshop, credentials and exhibition gallery. OEM/ODM vending machines configured for international markets.",
+    images: ["/images/bohol-guangzhou-factory.webp"],
+  },
 };
 export default function AboutPage() {
-  const organization = { "@context": "https://schema.org", "@type": "Organization", name: "BOHOL", url: "https://www.boholvending.com", email: "bohol6688@gmail.com", telephone: "+86 19128839757", address: { "@type": "PostalAddress", streetAddress: "10 Shilian Road, Yongshan Village", addressLocality: "Panyu District, Guangzhou", addressRegion: "Guangdong", addressCountry: "CN" } };
+  const aboutPageJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": "https://www.boholvending.com/about#webpage",
+    url: "https://www.boholvending.com/about",
+    name: "About BOHOL — Vending Machine Factory in Guangzhou",
+    description: "Explore BOHOL’s Guangzhou factory, production workshop, credentials and exhibition gallery. OEM/ODM vending machines configured for international markets.",
+    isPartOf: { "@id": "https://www.boholvending.com/#website" },
+    mainEntity: { "@id": "https://www.boholvending.com/#organization" },
+  };
   return <SiteShell>
     <BreadcrumbJson items={[{name:"Home",url:"https://www.boholvending.com"},{name:"About BOHOL",url:"https://www.boholvending.com/about"}]}/>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(organization)}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(aboutPageJsonLd)}}/>
     <main className={s.page}>
       <section className={s.hero} id="company">
         <div><h1>Your market.<br/>Our factory.<br/><em>Meet BOHOL.</em></h1><p>Intelligent vending machines, made in Guangzhou. We bring product planning, engineering and production together to help your next retail idea take shape.</p><Link className={s.button} href="#enquiry">Talk to our team <ArrowUpRight size={18}/></Link></div>

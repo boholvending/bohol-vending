@@ -22,8 +22,12 @@ export const metadata: Metadata = {
     "OEM vending machine",
     "China vending machine factory",
   ],
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    languages: { en: "/", "zh-CN": "/zh", "x-default": "/" },
+  },
   openGraph: {
+    url: "https://www.boholvending.com",
     title: "Vending Machine Manufacturer | BOHOL",
     description:
       "Custom vending machines and smart vending solutions engineered by BOHOL for brands, distributors and operators worldwide.",
