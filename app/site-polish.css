@@ -312,15 +312,18 @@ html { scroll-padding-top: 88px; }
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    padding: 48px 24px 72px;
+    padding: 48px 20px 72px;
     overflow: hidden;
   }
 
   .editorial h1 {
+    box-sizing: border-box;
+    width: 100%;
     max-width: 100%;
-    font-size: clamp(36px, 10.5vw, 48px);
+    font-size: clamp(26px, 7.5vw, 32px) !important;
     line-height: 1;
     letter-spacing: -.035em;
+    white-space: normal !important;
     overflow-wrap: anywhere;
     word-break: break-word;
   }
@@ -328,13 +331,23 @@ html { scroll-padding-top: 88px; }
   .editorial > *,
   .article-lead,
   .answer-box {
+    box-sizing: border-box;
+    width: 100%;
     min-width: 0;
     max-width: 100%;
+    white-space: normal !important;
     overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   .editorial aside {
-    padding: 24px;
+    box-sizing: border-box;
+    padding: 18px;
+  }
+
+  .editorial .article-lead {
+    font-size: 16px;
+    line-height: 1.55;
   }
 
   .story-hero-image {
