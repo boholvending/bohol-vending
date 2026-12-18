@@ -71,7 +71,7 @@ function isDescriptiveWebp(path?: string | null): { isWebp: boolean; isDescripti
   const filename = clean.split("/").pop() || "";
   const isDescriptive =
     Boolean(filename) &&
-    /^[a-z0-9-]+\.[a-z0-9]+$/.test(filename) &&
+    /^[a-z0-9.-]+$/.test(filename) &&
     !GENERIC_IMAGE_PATTERN.test(filename);
   return { isWebp, isDescriptive };
 }
@@ -156,7 +156,8 @@ export async function runSeoGeoAudit(): Promise<SeoGeoAuditReport> {
     }
 
     // 6. Global Market & Payment Targeting (10 pts)
-    if ((p.marketRegions?.length || 0) > 0 && (p.paymentOptions?.length || 0) > 0) {
+    const needsPayment = p.routeType !== "standalone-product";
+    if ((p.marketRegions?.length || 0) > 0 && (!needsPayment || (p.paymentOptions?.length || 0) > 0)) {
       score += 10;
     } else {
       score += 4;
