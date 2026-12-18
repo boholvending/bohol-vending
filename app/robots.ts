@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/seo";
+import { AI_AND_SEARCH_CRAWLERS } from "@/lib/ai-crawlers";
 const privatePaths = [
   "/login",
   "/admin",
@@ -12,5 +13,5 @@ const privatePaths = [
 ];
 export default function robots(): MetadataRoute.Robots { return { rules: [
   { userAgent: "*", allow: "/", disallow: privatePaths },
-  { userAgent: ["Bingbot", "GPTBot", "ChatGPT-User", "OAI-SearchBot", "PerplexityBot", "Perplexity-User", "ClaudeBot", "Claude-SearchBot", "Applebot-Extended"], allow: "/", disallow: privatePaths },
+  { userAgent: [...AI_AND_SEARCH_CRAWLERS], allow: "/", disallow: privatePaths },
 ], sitemap: `${siteUrl}/sitemap.xml`, host: siteUrl }; }

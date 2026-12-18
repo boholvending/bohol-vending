@@ -207,8 +207,11 @@ export function SeoGeoPlatform({ report }: { report: SeoGeoAuditReport }) {
           <div>
             <CheckCircle2 size={18} />
             <span>
-              <b>AI 爬虫白名单（robots.txt）</b>
-              <small>已放行：{report.aiCrawlersAllowed.join(" · ")}</small>
+              <b>AI 与搜索引擎爬虫白名单（robots.txt）</b>
+              <small>
+                已显式放行 {report.aiCrawlersAllowed.length} 个主流 AI、LLM 与搜索引擎（含{" "}
+                {report.aiCrawlersAllowed.slice(0, 12).join(" · ")} 等全矩阵）。
+              </small>
             </span>
           </div>
         </div>

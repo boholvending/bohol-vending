@@ -1,6 +1,7 @@
 import { getAllProducts, getNews } from "@/lib/keystatic-content";
 import { insightArticles } from "@/lib/insight-articles";
 import { siteUrl } from "@/lib/seo";
+import { AI_AND_SEARCH_CRAWLERS } from "@/lib/ai-crawlers";
 
 export type AuditIssue = {
   code: string;
@@ -325,17 +326,7 @@ export async function runSeoGeoAudit(): Promise<SeoGeoAuditReport> {
     llmsFullTxtUrl: `${siteUrl}/llms-full.txt`,
     sitemapUrl: `${siteUrl}/sitemap.xml`,
     robotsUrl: `${siteUrl}/robots.txt`,
-    aiCrawlersAllowed: [
-      "OAI-SearchBot",
-      "ChatGPT-User",
-      "GPTBot",
-      "PerplexityBot",
-      "Perplexity-User",
-      "ClaudeBot",
-      "Claude-SearchBot",
-      "Applebot-Extended",
-      "Bingbot",
-    ],
+    aiCrawlersAllowed: [...AI_AND_SEARCH_CRAWLERS],
     items: items.sort((a, b) => a.score - b.score || a.title.localeCompare(b.title)),
     marketCoverage,
     cannibalizationWarnings: cannibalizationWarnings.slice(0, 8),
