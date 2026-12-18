@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -12,9 +12,27 @@ import {
   Search,
   Send,
   Sparkles,
+  TrendingUp,
 } from "lucide-react";
 import type { SeoGeoAuditReport } from "@/lib/seo-geo-audit";
 import s from "./admin-workspace.module.css";
+
+type GscResponse = {
+  totals?: { clicks: number; impressions: number; ctr: number; position: number };
+  rows?: { keys: string[]; clicks: number; impressions: number; ctr: number; position: number }[];
+  error?: string;
+};
+
+type Ga4Response = {
+  summary?: {
+    activeUsers?: number;
+    sessions?: number;
+    screenPageViews?: number;
+    bounceRate?: number;
+  };
+  countries?: { country: string; activeUsers: number }[];
+  error?: string;
+};
 
 function scoreColor(score: number) {
   if (score >= 85) return { color: "#14613e", background: "#e3f3e9" };
@@ -31,6 +49,14 @@ export function SeoGeoPlatform({ report }: { report: SeoGeoAuditReport }) {
     message?: string;
     ok?: boolean;
   }>({ loading: false });
+  const [showAllCrawlers, setShowAllCrawlers] = useState(false);
+  const [crawlerSearch, setCrawlerSearch] = useState("");
+  const [gscState, setGscState] = useState<{ loading: boolean; data?: GscResponse; error?: string }>({
+    loading: true,
+  });
+  const [ga4State, setGa4State] = useState<{ loading: boolean; data?: Ga4Response; error?: string }>({
+    loading: true,
+  });
   const [probePath, setProbePath] = useState("/vending-machines");
   const [probeState, setProbeState] = useState<{
     loading: boolean;
@@ -56,13 +82,13 @@ export function SeoGeoPlatform({ report }: { report: SeoGeoAuditReport }) {
     };
   }>({ loading: false });
 
-  async function runLiveProbe() {
-    setProbeState({ loading: true });
+  async function runLiveProbe(pathOverride?: string) {
+    setProbeState((prev) => ({ ...prev, loading: true, error: undefined }));
     try {
       const res = await fetch("/api/admin/seo-geo-probe", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetPath: probePath }),
+        body: JSON.stringify({ targetPath: pathOverride ?? probePath }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -74,6 +100,43 @@ export function SeoGeoPlatform({ report }: { report: SeoGeoAuditReport }) {
       setProbeState({ loading: false, error: "网络请求失败" });
     }
   }
+
+  useEffect(() => {
+    let active = true;
+    void runLiveProbe("/vending-machines");
+
+    fetch("/api/admin/google-search-console/data?days=28&dimension=query")
+      .then(async (res) => {
+        const json = (await res.json()) as GscResponse;
+        if (!active) return;
+        if (!res.ok || json.error) {
+          setGscState({ loading: false, error: json.error || `HTTP ${res.status}` });
+        } else {
+          setGscState({ loading: false, data: json });
+        }
+      })
+      .catch(() => {
+        if (active) setGscState({ loading: false, error: "GSC 请求失败" });
+      });
+
+    fetch("/api/admin/google-analytics/data")
+      .then(async (res) => {
+        const json = (await res.json()) as Ga4Response;
+        if (!active) return;
+        if (!res.ok || json.error) {
+          setGa4State({ loading: false, error: json.error || `HTTP ${res.status}` });
+        } else {
+          setGa4State({ loading: false, data: json });
+        }
+      })
+      .catch(() => {
+        if (active) setGa4State({ loading: false, error: "GA4 请求失败" });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredItems = report.items.filter((item) => {
     if (filterType !== "all" && item.type !== filterType) return false;
@@ -172,6 +235,97 @@ export function SeoGeoPlatform({ report }: { report: SeoGeoAuditReport }) {
         </div>
       </section>
 
+      {/* 1.5 Google Search Console & GA4 真实搜索与流量数据 */}
+      <section className={s.panel}>
+        <div className={s.gscHeading}>
+          <TrendingUp size={20} />
+          <div>
+            <h2>Google 真实搜索表现与流量数据（近 28 天实时拉取）</h2>
+            <p>直接读取网站后台已连接的 Google Search Console 与 GA4 真实数据；未授权时如实提示，绝不展示模拟数值。</p>
+          </div>
+        </div>
+
+        {gscState.loading ? (
+          <p style={{ marginTop: 14 }}>正在拉取 Google Search Console 真实数据…</p>
+        ) : gscState.data?.totals ? (
+          <>
+            <div className={s.gscMetrics} style={{ marginTop: 16 }}>
+              <div>
+                <span>GSC 真实点击量（28 天）</span>
+                <b>{gscState.data.totals.clicks}</b>
+              </div>
+              <div>
+                <span>GSC 真实曝光量（28 天）</span>
+                <b>{gscState.data.totals.impressions}</b>
+              </div>
+              <div>
+                <span>平均点击率（CTR）</span>
+                <b>{(gscState.data.totals.ctr * 100).toFixed(2)}%</b>
+              </div>
+              <div>
+                <span>平均排名位置</span>
+                <b>{gscState.data.totals.position.toFixed(1)}</b>
+              </div>
+            </div>
+            {gscState.data.rows && gscState.data.rows.length > 0 && (
+              <div className={s.tableWrap} style={{ marginTop: 16 }}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>真实搜索词（Top Queries）</th>
+                      <th>点击量</th>
+                      <th>曝光量</th>
+                      <th>CTR</th>
+                      <th>平均排名</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {gscState.data.rows.slice(0, 10).map((row, idx) => (
+                      <tr key={idx}>
+                        <td><b>{row.keys[0]}</b></td>
+                        <td>{row.clicks}</td>
+                        <td>{row.impressions}</td>
+                        <td>{(row.ctr * 100).toFixed(2)}%</td>
+                        <td>{row.position.toFixed(1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        ) : (
+          <p className={s.formError} style={{ marginTop: 14 }}>
+            Google Search Console 尚未连接或授权已过期（{gscState.error}）。请前往{" "}
+            <Link href="/bohol-control-7e9c2f/indexing" style={{ color: "#175d9a", textDecoration: "underline" }}>
+              Google 收录页
+            </Link>{" "}
+            完成 OAuth 授权后，这里将自动显示真实搜索词、点击量与排名数据。
+          </p>
+        )}
+
+        {!ga4State.loading && ga4State.data?.summary && (
+          <div className={s.gscMetrics} style={{ marginTop: 16 }}>
+            <div>
+              <span>GA4 活跃访客</span>
+              <b>{ga4State.data.summary.activeUsers ?? 0}</b>
+            </div>
+            <div>
+              <span>GA4 会话数</span>
+              <b>{ga4State.data.summary.sessions ?? 0}</b>
+            </div>
+            <div>
+              <span>GA4 页面浏览量</span>
+              <b>{ga4State.data.summary.screenPageViews ?? 0}</b>
+            </div>
+            <div>
+              <span>GA4 跳出率</span>
+              <b>{ga4State.data.summary.bounceRate != null ? `${(ga4State.data.summary.bounceRate * 100).toFixed(1)}%` : "—"}</b>
+            </div>
+          </div>
+        )}
+      </section>
+
       {/* 2. AI 原生基础设施与爬虫状态 */}
       <section className={s.panel}>
         <div className={s.gscHeading}>
@@ -229,7 +383,59 @@ export function SeoGeoPlatform({ report }: { report: SeoGeoAuditReport }) {
           <a href="/robots.txt" target="_blank" rel="noreferrer">
             查看 /robots.txt <ExternalLink size={14} />
           </a>
+          <button
+            type="button"
+            className={s.gscRefresh}
+            style={{ padding: "6px 12px", minHeight: 34, fontSize: 13 }}
+            onClick={() => setShowAllCrawlers((v) => !v)}
+          >
+            {showAllCrawlers ? "收起 405 个引擎清单" : `展开查看全部 ${report.aiCrawlersAllowed.length} 个放行引擎`}
+          </button>
         </div>
+
+        {showAllCrawlers && (
+          <div style={{ marginTop: 16, padding: 16, background: "#f7fafc", border: "1px solid #dce6ef", borderRadius: 8 }}>
+            <div className={s.filters} style={{ marginBottom: 12 }}>
+              <label>
+                <Search size={16} />
+                <input
+                  aria-label="筛选爬虫名称"
+                  placeholder="搜索爬虫名称（如 GPTBot、DeepSeek、Yandex）…"
+                  value={crawlerSearch}
+                  onChange={(e) => setCrawlerSearch(e.target.value)}
+                />
+              </label>
+              <span className={s.gscCount}>
+                匹配{" "}
+                {
+                  report.aiCrawlersAllowed.filter((c) =>
+                    c.toLowerCase().includes(crawlerSearch.toLowerCase())
+                  ).length
+                }{" "}
+                个引擎
+              </span>
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, maxHeight: 240, overflowY: "auto" }}>
+              {report.aiCrawlersAllowed
+                .filter((c) => c.toLowerCase().includes(crawlerSearch.toLowerCase()))
+                .map((crawler) => (
+                  <span
+                    key={crawler}
+                    style={{
+                      fontSize: 12,
+                      padding: "3px 8px",
+                      background: "#fff",
+                      border: "1px solid #dce6ef",
+                      borderRadius: 4,
+                      color: "#172b42",
+                    }}
+                  >
+                    {crawler}
+                  </span>
+                ))}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* 2.5 在线 AI 爬虫实测台 */}
