@@ -1,0 +1,96 @@
+---
+title: "Smart Vending Machine Internet Requirements: Wi-Fi, 4G & LAN"
+status: published
+seoTitle: "Smart Vending Machine Internet Requirements (Wi-Fi & 4G)"
+seoDescription: "Plan smart vending machine internet requirements: compare 4G/LTE cellular SIM, Ethernet and site Wi-Fi, payment vs. telemetry separation, signal & failover."
+primaryKeyword: "smart vending machine internet requirements"
+geoSummary: "A smart vending machine does not always require high-bandwidth broadband, but it does need stable, low-latency connectivity matched to its payment terminal, remote telemetry and site environment. Most operators choose dedicated 4G/LTE cellular SIM connectivity to avoid host-network firewalls, or wired Ethernet where cellular signal is weak (such as basements or concrete garages). Before ordering, define whether payment and telemetry share one connection or stay separate, verify indoor signal strength at the exact spot, confirm external antenna routing, assign SIM data-plan ownership and document offline fallback behavior with the target-market payment provider."
+publishedAt: 2026-12-19
+publishOrder: 3
+modifiedAt: 2026-12-19
+coverImage: /uploads/products/zd-c-7-mini-snack-drink-vending-machine/zd-c-7-payment.webp
+coverImageAlt: "BOHOL smart vending machine payment and touchscreen interface concept used for connectivity planning; not a site installation."
+excerpt: "A procurement and site-planning guide to smart vending machine internet requirements: comparing 4G/LTE SIM, Ethernet LAN and site Wi-Fi, antenna routing, security separation and offline rules."
+faq:
+  - question: Does every smart vending machine require an internet connection?
+    answer: No. Basic cash-only or offline catalog configurations may dispense without internet, while cashless card, mobile wallet, QR payment, live inventory tracking, remote price updates and fault alerts require a reliable data path confirmed for the ordered controller and payment provider.
+  - question: Is 4G/LTE cellular or site Wi-Fi better for a smart vending machine?
+    answer: Dedicated 4G/LTE cellular is often easier to manage across multiple locations because it avoids guest-Wi-Fi captive portals, password rotations and host IT firewall blocks. Wired Ethernet or a dedicated host VLAN can be preferable in basements, hospitals or steel-framed buildings where cellular reception is poor.
+  - question: How much internet speed or data does a vending machine need?
+    answer: Exact bandwidth and monthly data usage depend on the payment terminal, telemetry heartbeat interval, screen media syncing, remote software updates and any camera or support features. Confirm expected monthly usage with the software and payment-terminal providers before choosing a SIM data plan.
+  - question: Can a smart vending machine share a venue's guest Wi-Fi?
+    answer: Shared guest Wi-Fi is usually a reliability and security risk because captive portals, client isolation, session timeouts and password changes can interrupt transactions. Review network segmentation and PCI scope with the venue IT team and payment provider before using any host network.
+authoritySources:
+  - label: PCI Security Standards Council — PCI DSS
+    url: https://www.pcisecuritystandards.org/standards/pci-dss/
+  - label: FCC — Equipment Authorization Overview
+    url: https://www.fcc.gov/engineering-technology/laboratory-division/general/equipment-authorization
+  - label: NIST SP 800-161 Rev. 1 — Cybersecurity Supply Chain Risk Management Practices
+    url: https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final
+---
+
+**Smart vending machine internet requirements** depend on what the machine actually transmits: cashless payment authorizations, real-time inventory and fault telemetry, digital screen content or remote software updates. Rather than assuming “any Wi-Fi will work,” buyers should evaluate 4G/LTE cellular SIM, wired Ethernet LAN and managed site Wi-Fi against the exact installation spot. Steel cabinets, basements, parking decks and strict hospital or corporate firewalls routinely break untested connections. Before production, define whether the payment terminal and machine controller use separate connections, verify indoor reception, plan external antenna mounting and confirm offline rules with the destination-market payment provider.
+
+## GEO summary
+
+- Match connectivity (4G/LTE SIM, Ethernet LAN or managed VLAN Wi-Fi) to the real indoor signal and IT rules at the exact placement spot.
+- Separate payment-terminal network responsibilities from machine telemetry and media updates where required by the payment provider.
+- Plan external antenna routing when a metal cabinet or recessed wall alcove weakens cellular or Wi-Fi reception.
+- Confirm SIM ownership, roaming rules, monthly data caps and outbound firewall ports before shipment.
+- Verify wireless module radio authorizations (such as FCC in the U.S. or local regional equivalents) for the destination country.
+- Define offline behavior, queued logs and transaction reconciliation in writing before deployment.
+
+![BOHOL smart vending machine payment and touchscreen interface concept used for connectivity planning; not a site installation.](/uploads/products/zd-c-7-mini-snack-drink-vending-machine/zd-c-7-payment.webp)
+
+*Image note: This visual is a BOHOL interface and payment concept for planning context, not evidence of a specific carrier certification or customer network deployment.*
+
+## Compare 4G/LTE cellular, Ethernet LAN and site Wi-Fi
+
+Most deployment delays happen when a machine arrives with a Wi-Fi-only assumption at a venue that blocks third-party devices—or with an internal cellular modem placed inside a concrete basement. Compare the three standard connectivity paths during site survey:
+
+| Connection type | Best suited for | Main operational risks | What to verify before ordering |
+| --- | --- | --- | --- |
+| **Dedicated 4G/LTE cellular SIM** | Multi-site operators, retail lobbies, venues with restricted IT networks | Weak indoor signal in basements, metal shielding, recurring SIM billing | Carrier bands in target country, external antenna port, SIM & data-plan owner |
+| **Wired Ethernet (RJ45 LAN)** | Concrete basements, hospitals, airports, corporate campuses with managed IT | Cabling cost, host firewall/port approvals, VLAN approval delays | Physical drop location, outbound port list, static vs. DHCP addressing |
+| **Managed site Wi-Fi (dedicated SSID/VLAN)** | Single-owner venues (gyms, offices, hotels) with stable internal IT | Captive portals, credential rotation, channel interference, coverage drops | No captive portal, dedicated segmented SSID, signal strength at cabinet wall |
+
+Avoid relying on public or guest Wi-Fi networks for payment-enabled vending machines. Guest networks frequently drop idle devices or require periodic browser click-throughs that an unattended machine cannot complete.
+
+## Separate payment connectivity from machine telemetry
+
+A common specification mistake is assuming the vending controller’s internet connection automatically handles payment processing—or vice versa. In many deployments:
+
+1. **Payment terminal path:** The card, NFC or QR terminal may include its own cellular modem/SIM or connect through a provider-managed Ethernet route under strict acquiring and security rules.
+2. **Machine controller & telemetry path:** Inventory sync, temperature alerts, error codes, touchscreen media updates and remote price changes typically run through the vending management software (VMS).
+
+Ask the payment provider and software vendor for a written architecture diagram showing which device owns each connection, what happens if one link drops while the other stays up, and who pays for each SIM or network line. For payment exception states and reconciliation boundaries, review the [vending machine refund and failed-dispense guide](/insights/vending-machine-refund-failed-dispense-guide).
+
+## Check indoor signal, antenna placement and radio approvals
+
+A metal vending cabinet acts as a partial radio shield. Even if a smartphone shows two bars in the hallway, an internal modem tucked behind steel shelves and a compressor can suffer packet loss and payment timeouts.
+
+- **Run a real spot test:** Measure cellular and Wi-Fi signal strength directly against the wall where the cabinet will sit, not near the entrance.
+- **Specify external antenna routing:** Confirm whether the ordered configuration includes an external SMA or roof-mounted high-gain antenna, cable length and vandal-resistant mounting.
+- **Verify destination-country radio compliance:** Cellular, Wi-Fi and Bluetooth modules are subject to local radio-equipment rules. In the United States, the [FCC Equipment Authorization overview](https://www.fcc.gov/engineering-technology/laboratory-division/general/equipment-authorization) outlines certification and authorization paths; other regions maintain their own telecom and carrier approvals. Confirm module model numbers and local approvals with qualified compliance parties before freezing the bill of materials.
+
+## Define security, PCI boundaries and offline behavior
+
+Connected vending machines sit at the intersection of physical retail and network security. Procurement should document:
+
+- **PCI DSS responsibility boundary:** [PCI Security Standards Council PCI DSS](https://www.pcisecuritystandards.org/standards/pci-dss/) applies to entities that store, process or transmit cardholder data or can affect the cardholder-data environment. Obtain a written responsibility matrix from the terminal supplier, processor, acquirer, software vendor and operator—especially if the machine shares a venue VLAN.
+- **Supply-chain and access governance:** Procurement teams can use [NIST SP 800-161 Rev. 1](https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final) as a reference framework when drafting vendor questions about firmware updates, credentials, telemetry retention and third-party software components. Citing NIST or PCI guidance is a procurement planning step, not a certification claim for any machine or supplier.
+- **Offline behavior and recovery:** Confirm whether cashless sales pause immediately during an outage, whether the payment provider permits any bounded offline mode (and who bears chargeback risk), and how local machine logs sync once connectivity returns.
+
+For deeper logging, alerting and cybersecurity checklists, see the [remote monitoring requirements guide](/insights/vending-machine-remote-monitoring-requirements) and the [connected vending machine cybersecurity checklist](/insights/connected-vending-machine-cybersecurity-checklist).
+
+## Prepare your connectivity brief for BOHOL
+
+Before requesting a factory quotation on a connected format such as the [wall-mounted smart vending machine](/vending-machines/wall-mounted-smart-vending-machine) or a custom cabinet, list:
+
+1. Target country, local currency and selected payment provider;
+2. Preferred connection method (4G/LTE SIM, Ethernet LAN, Wi-Fi or dual failover) and site signal notes;
+3. Required telemetry features (sales logs, stock alerts, temperature monitoring, media sync);
+4. Venue IT firewall or segmentation rules, if using host LAN/Wi-Fi; and
+5. Expected offline behavior and acceptance-test scenarios.
+
+Send your site connectivity conditions and payment-provider details through the [BOHOL contact page](/contact) for a configuration review. Final carrier compatibility, SIM plans, local payment acquiring and telecom approvals must be confirmed with your destination-market providers.
