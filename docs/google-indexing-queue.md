@@ -1,5 +1,5 @@
 # Google indexing queue
-Last checked: 2026-11-30 (Coverage report updated Nov 27: 106 indexed and 159 not indexed across 6 reasons. Sitemap read Nov 29: Success, 144 discovered pages, 0 videos. Read-only URL Inspection on Nov 30 reported the Nov 29 sports-arena article and Nov 30 RV-park article as not indexed / “Google cannot recognize this URL,” with no referring sitemap detected in either inspection. The production sitemap includes both URLs, but its GSC read predates the RV-park deployment. No indexing request was made.)
+Last checked: 2026-12-18 (Coverage report last updated Dec 13: 128 indexed / 150 not indexed; 60 auto redirects, 40 404, 8 alternate canonicals, 7 robots-blocked, 31 discovered-not-indexed, 3 Google-selected canonicals differ, 1 crawled-not-indexed. GSC sitemap report showed Success / 166 discovered before today's release; live sitemap now includes 167 URLs. Read-only URL Inspection confirmed the countertop vape display product page is indexed; today's hardware-store guide is not indexed and Google reports “URL unknown,” no referring sitemap detected, and no crawl data. No indexing request was made.)
 
 ## Verified indexed
 
@@ -22,6 +22,8 @@ Last checked: 2026-11-30 (Coverage report updated Nov 27: 106 indexed and 159 no
 - `https://www.boholvending.com/insights/us-micro-market-workplace-vending-trends`
 
 ## Pending indexing
+
+- `https://www.boholvending.com/insights/home-improvement-store-vending-machine-guide` — published and production-verified 2026-12-18; live sitemap includes the URL. Read-only Search Console inspection says “Google cannot recognize this URL,” with no referring sitemap detected and no crawl data. No indexing request was submitted; revisit after Google processes the sitemap.
 
 - `https://www.boholvending.com/insights/cinema-vending-machine-buyer-guide` — scheduled for 2026-12-05; production-verified 2026-12-05 (Actions run #232 / `47460877922`): page, image, robots and sitemap return 200; URL is in sitemap. Actual Google index status is unknown; no indexing request submitted.
 - `https://www.boholvending.com/insights/aquatic-center-vending-machine-buyer-guide` — scheduled for 2026-12-04 and promoted with the Dec 5 catch-up; production-verified 2026-12-05 (Actions run #232 / `47460877922`): page, image, robots and sitemap return 200; URL is in sitemap. Actual Google index status is unknown; no indexing request submitted.
@@ -107,7 +109,9 @@ Only move a URL to “Verified indexed” after it is confirmed in Google Search
 - Latest confirmed URL status remains `/vending-machines/vape-vending-machine` inspected Nov 14 as “URL is on Google.” No new URL Inspection or indexing request was performed during this weekly review.
 - `https://www.boholvending.com/insights/uk-vape-vending-machine-ban-buyer-guide` — published and production-verified 2026-11-26; page, image, robots and sitemap return 200, and the URL is present in the sitemap. Search Console URL Inspection is still pending; actual Google index status is unknown, and no indexing request has been submitted.
 
-## Pending indexing (updated 2026-12-05)
+## Pending indexing
+
+- `https://www.boholvending.com/insights/home-improvement-store-vending-machine-guide` — published and production-verified 2026-12-18; live sitemap includes the URL. Read-only Search Console inspection says “Google cannot recognize this URL,” with no referring sitemap detected and no crawl data. No indexing request was submitted; revisit after Google processes the sitemap. (updated 2026-12-05)
 
 - `https://www.boholvending.com/insights/countertop-vape-display-stand-buyer-guide` — paired procurement guide production-verified 2026-12-05 after successful Deploy BOHOL run #234 (`47471354942`); page returns 200 with correct canonical and Article/FAQ JSON-LD, and the URL is in the sitemap. Actual Google index status unknown; no indexing request submitted.
 - `https://www.boholvending.com/insights/amusement-park-vending-machine-buyer-guide` — published and production-verified 2026-12-06 after Deploy BOHOL run #237 (`47586977717`); page and cover image return 200, canonical and Article/FAQ JSON-LD are correct, and the URL is in the sitemap. Actual Google index status unknown; no indexing request submitted.
