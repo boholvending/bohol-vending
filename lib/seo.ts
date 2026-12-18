@@ -6,16 +6,31 @@ export const organizationJsonLd = {
   "@type": "Organization",
   "@id": `${siteUrl}/#organization`,
   name: "BOHOL",
+  alternateName: "BOHOL Vending",
   url: siteUrl,
   logo: `${siteUrl}/images/brand/bohol-logo.webp`,
-  description: "Source-direct intelligent vending machine manufacturer based in Panyu, Guangzhou, Guangdong, China.",
+  description: "Source-direct intelligent vending machine manufacturer based in Panyu, Guangzhou, Guangdong, China, providing OEM/ODM automated retail equipment to 30+ countries.",
+  foundingDate: "2018",
   address: {
     "@type": "PostalAddress",
     addressLocality: "Panyu, Guangzhou",
     addressRegion: "Guangdong",
     addressCountry: "CN",
   },
-  knowsAbout: ["Intelligent vending machines", "OEM manufacturing", "ODM manufacturing", "Automated retail"],
+  areaServed: ["US", "CA", "GB", "EU", "AU", "AE", "SG"],
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "sales",
+    email: "sales@boholvending.com",
+    url: `${siteUrl}/contact`,
+    availableLanguage: ["English", "Chinese"],
+  },
+  knowsAbout: [
+    "Intelligent vending machines",
+    "OEM vending machine manufacturing",
+    "ODM automated retail engineering",
+    "Custom vending hardware and payment integration",
+  ],
 };
 
 export const websiteJsonLd = {
@@ -34,19 +49,43 @@ export const websiteJsonLd = {
   ],
 };
 
-export function productJsonLd(product: { slug: string; name: string; summary: string; image: string; category: string }) {
+export function productJsonLd(product: {
+  slug: string;
+  name: string;
+  summary: string;
+  image: string;
+  category: string;
+  routeType?: string;
+  specifications?: readonly { readonly key: string; readonly value: string }[];
+  productAttributes?: readonly { readonly name: string; readonly value: string }[];
+}) {
   const image = product.image.startsWith("http") ? product.image : `${siteUrl}${product.image}`;
+  const basePath = product.routeType === "standalone-product" ? "products" : "vending-machines";
+  const url = `${siteUrl}/${basePath}/${product.slug}`;
+  const properties = [
+    ...(product.specifications || []).map((spec) => ({
+      "@type": "PropertyValue",
+      name: spec.key,
+      value: spec.value,
+    })),
+    ...(product.productAttributes || []).map((attr) => ({
+      "@type": "PropertyValue",
+      name: attr.name,
+      value: attr.value,
+    })),
+  ];
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    "@id": `${siteUrl}/vending-machines/${product.slug}#product`,
+    "@id": `${url}#product`,
     name: product.name,
     description: product.summary,
     image: [image],
     category: product.category,
-    url: `${siteUrl}/vending-machines/${product.slug}`,
+    url,
     brand: { "@type": "Brand", name: "BOHOL" },
     manufacturer: { "@id": `${siteUrl}/#organization` },
+    ...(properties.length > 0 ? { additionalProperty: properties } : {}),
   };
 }
 
