@@ -12,5 +12,5 @@ const privatePaths = [
 ];
 export default function robots(): MetadataRoute.Robots { return { rules: [
   { userAgent: "*", allow: "/", disallow: privatePaths },
-  { userAgent: ["GPTBot", "ChatGPT-User", "OAI-SearchBot", "PerplexityBot", "Perplexity-User"], allow: "/", disallow: privatePaths },
+  { userAgent: ["Bingbot", "GPTBot", "ChatGPT-User", "OAI-SearchBot", "PerplexityBot", "Perplexity-User", "ClaudeBot", "Claude-SearchBot", "Applebot-Extended"], allow: "/", disallow: privatePaths },
 ], sitemap: `${siteUrl}/sitemap.xml`, host: siteUrl }; }
