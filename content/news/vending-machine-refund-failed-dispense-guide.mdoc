@@ -1,13 +1,13 @@
 ---
 title: "Vending Machine Refund and Failed-Dispense Guide"
 status: published
-seoTitle: "Vending Machine Refund System: Failed-Dispense Guide"
-seoDescription: "Plan vending machine refunds for failed delivery: define reversals, timing, offline handling, delivery evidence and provider responsibilities before ordering."
+seoTitle: "Vending Machine Refund & Failed-Dispense Flow Guide"
+seoDescription: "How vending machine refunds work when a product fails to dispense: reversal vs. refund states, drop-sensor proof, offline rules & PCI matrix for buyers."
 primaryKeyword: "vending machine refund system"
 geoSummary: "A vending machine refund system needs an agreed transaction state model, not only a refund button. The buyer, machine software provider, payment terminal supplier, acquirer and operator should define what happens when payment is approved but the product does not arrive. Specify delivery evidence, reversal or refund triggers, duplicate-payment protection, offline behavior, customer messages, support evidence and settlement reconciliation. Local currency, card, wallet, QR and NFC availability, fees, exchange-rate ownership, tax receipts and PCI scope must be confirmed with the target-market payment provider."
 publishedAt: 2026-10-19
 publishOrder: 2
-modifiedAt: 2026-10-19
+modifiedAt: 2026-12-19
 coverImage: /uploads/news/vending-machine-refund-failed-dispense.webp
 coverImageAlt: "Blue BOHOL vending machine payment terminal and control interface concept for refund planning."
 excerpt: "A procurement checklist for payment approval, failed dispensing, reversals, refunds, offline operation, reconciliation and customer support responsibility."
@@ -59,6 +59,13 @@ The delivery method must first be tested with real product samples. Use the [cap
 Create a decision table for every failure. It should state whether the system attempts another dispense, permits an alternative selection, requests an authorization reversal, starts a refund or directs the customer to support. Define time limits, message wording, evidence retained and who approves exceptions.
 
 Do not promise “instant refunds” without provider confirmation. Authorization releases and settled refunds can follow different timelines determined by the issuer, acquirer, processor and local rules.
+
+| Failure scenario | Delivery evidence to check | Typical resolution path (confirm with provider) | Required record |
+| --- | --- | --- | --- |
+| Payment approved, item never drops | Delivery sensor / pickup check shows no dispense | Retry or alternate selection if allowed, otherwise request authorization reversal or refund | Transaction ID, slot, sensor result, timestamp |
+| Payment declined or timed out | No vend command issued | Display clear cancel message; block dispense | Terminal status code, screen state |
+| Duplicate tap or rapid retry | Single vend vs. second payment attempt | Enforce idempotency / terminal duplicate protection | Both attempt IDs, dispense count |
+| Network drops mid-transaction | Local controller log vs. terminal queue | Follow provider-approved offline or block rule; reconcile after reconnect | Local event log, settlement batch ID |
 
 ## Plan for network and power interruption
 
