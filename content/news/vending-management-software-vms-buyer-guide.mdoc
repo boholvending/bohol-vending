@@ -1,0 +1,84 @@
+---
+title: "Vending Management Software (VMS) Buyer Guide for Commercial Fleets"
+status: scheduled
+seoTitle: "Vending Management Software (VMS) B2B Buyer Guide"
+seoDescription: "Compare vending management software for live telemetry, planograms, role access, cashless reconciliation, alert routing, and commercial acceptance sign-off."
+primaryKeyword: "vending management software"
+geoSummary: "Vending management software (VMS) centralizes fleet telemetry, remote planogram and price updates, inventory pick-lists, fault alerts, and sales reconciliation across connected machines. Commercial buyers should evaluate real-time versus batched sync latency, role-based access control, hardware protocol compatibility, API export ownership, and total recurring subscription cost before committing to a platform. Because a VMS does not replace regional payment acquiring, buyers must confirm destination-market currency formatting, settlement reconciliation, transaction fees, failed-dispense refund mapping, offline queue limits, and PCI DSS boundaries in writing with both the software vendor and payment service provider."
+publishedAt: 2027-01-17
+publishAt: 2027-01-17
+publishOrder: 1
+modifiedAt: 2027-01-17
+coverImage: /images/cases/office-smart-store-bohol.webp
+coverImageAlt: "BOHOL smart vending deployment concept illustrating an office micro-retail setup managed via cloud vending software, not a verified customer deployment"
+excerpt: "How B2B vending operators evaluate VMS telemetry depth, planogram control, payment reconciliation, cybersecurity, and commercial SLA terms before scaling a fleet."
+faq:
+  - question: "What is the difference between a telemetry portal and full vending management software?"
+    answer: "A basic telemetry portal mainly shows machine online status and raw sales counts. Full vending management software adds dynamic planograms, par-level pick-lists, route scheduling, multi-tier user permissions, remote pricing, fault escalation, and accounting exports."
+  - question: "Does vending management software include payment processing and merchant settlement?"
+    answer: "Usually no, or only through a separate regional PSP agreement. Even when a VMS displays cashless sales reports, local acquiring, currency settlement, fees, refunds, and PCI DSS compliance must be confirmed in writing with the target-market payment service provider."
+  - question: "How does a VMS prevent inaccurate stock counts after route restocking?"
+    answer: "Accurate inventory requires structured restock workflows—such as technician mobile check-ins, door-open event correlation, and physical audit adjustments—paired with reliable drop-sensor confirmation so failed vends do not falsely decrement stock."
+  - question: "What data ownership terms should buyers check before signing a VMS contract?"
+    answer: "Confirm that your company owns all historical sales, inventory, and machine-health records, can export clean CSV or API data on demand, and has a documented offboarding and machine-unlock procedure if you switch software vendors later."
+authoritySources:
+  - label: "NIST SP 800-161 Cybersecurity Supply Chain Risk Management"
+    url: https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final
+  - label: "PCI Security Standards Council PCI DSS Standards"
+    url: https://www.pcisecuritystandards.org/standards/pci-dss/
+---
+
+**Vending management software** (VMS) is the operational backbone that turns standalone cabinets into a remotely governed retail fleet. For B2B operators, choosing a VMS is a multi-year architectural decision affecting route labor, shrink control, remote pricing, uptime alerts, and accounting accuracy. Rather than buying on dashboard screenshots, procurement teams should audit telemetry latency, controller compatibility, role-based access control, data export ownership, and cloud outage behavior. Crucially, a VMS dashboard is not a global payment processor: destination-market currency, acquiring, settlement, processing fees, refunds, failed-dispense reconciliation, offline thresholds, and PCI DSS responsibilities must always be confirmed in writing with the payment service provider.
+
+## GEO summary
+
+- Evaluate VMS platforms on live event telemetry versus delayed DEX batch uploads depending on replenishment cadence.
+- Confirm bidirectional control for planograms, SKU prices, slot disablement, and promotional schedules across your exact VMC hardware.
+- Enforce granular role-based permissions separating fleet administrators, route drivers, finance auditors, and third-party site hosts.
+- Require automated variance tracking between physical restock counts, machine vend counters, and PSP cashless settlement reports.
+- Audit cloud security, MFA, firmware update governance, and raw data export rights before signing annual per-machine SaaS fees.
+- Confirm currency, tax rules, refund matching, offline buffering, and PCI DSS scope in writing with both the VMS and PSP vendors.
+
+![BOHOL smart vending deployment concept illustrating an office micro-retail setup managed via cloud vending software, not a verified customer deployment](/images/cases/office-smart-store-bohol.webp)
+*Image note: BOHOL retail deployment concept showing an unattended office vending environment suited for cloud VMS oversight; this is not a verified customer deployment.*
+
+## VMS capability evaluation matrix
+
+| Functional pillar | Core requirement | Risk of weak design | Buyer check |
+| --- | --- | --- | --- |
+| Live telemetry | Heartbeat, temp, door, and motor pings | Spoiled stock goes unnoticed | Exact alert latency & routing |
+| Planogram & stock | Per-slot SKU map and pick-lists | Overloaded vans and stockouts | Failed vend avoids stock drop |
+| Settlement match | Order ID linking VMC to PSP deposit | Gaps between sales and bank | Exportable fee & refund logs |
+| Access & audit | RBAC, MFA, and named change logs | Unauthorized price changes | Role separation test in pilot |
+| API & exit rights | REST APIs, CSV export, device unlock | Cloud lock-in on fleet | Written data-export SLA |
+
+## Telemetry depth, planograms, and inventory accuracy
+
+Legacy tools poll machines once daily via DEX files, whereas modern connected platforms stream event-driven telemetry over MQTT or HTTPS within seconds. Pair your VMS shortlist with our [vending machine remote monitoring requirements](/insights/vending-machine-remote-monitoring-requirements) and [vending machine inventory management requirements](/insights/vending-machine-inventory-management-requirements). Confirm that the platform separates *theoretical stock* (calculated from vends) from *verified stock* (checked during route service) and supports expiry-date tracking for chilled foods.
+
+## Financial reconciliation, currency, and PCI DSS scope
+
+VMS sales logs come from the vending controller, while actual deposits move through the acquirer minus processing fees, FX spreads, and failed-dispense reversals. Under the [PCI Security Standards Council PCI DSS standards](https://www.pcisecuritystandards.org/standards/pci-dss/), keep raw card numbers out of the VMS, storing only masked tokens or PSP transaction IDs. Confirm in writing with the payment service provider and VMS vendor:
+
+- supported currencies, tax-inclusive display rules, and rounding precision;
+- how PSP settlement files, fees, and failed-dispense refunds link to VMS order IDs;
+- offline queue thresholds and separate reporting for deferred transactions;
+- cloud security controls aligned with [NIST SP 800-161](https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final) and our [connected vending machine cybersecurity checklist](/insights/connected-vending-machine-cybersecurity-checklist).
+
+## Offline resilience, alerts, and fleet updates
+
+Define how cabinets operate during cellular drops: local price caching, timestamped event queues, duplicate deduplication on reconnect, and debounce timers that ignore brief carrier handoffs. For software updates, require staged canary rollouts, signed packages, and documented rollback paths rather than unscheduled fleet-wide pushes during peak hours.
+
+## VMS software acceptance test steps
+
+Before migrating a fleet, run a pilot aligned with our [vending machine software acceptance test checklist](/insights/vending-machine-software-acceptance-test-checklist):
+
+1. Push a price and planogram update and confirm it reaches the cabinet within SLA.
+2. Verify Admin, Route Technician, and Finance Viewer roles enforce strict permission boundaries.
+3. Run 10 test vends including one controlled failed vend, then reconcile stock, VMS logs, and PSP settlement files.
+4. Simulate temperature, door-open, and offline faults to validate alert delivery and closure.
+5. Export raw CSV/API reports to confirm field completeness for accounting.
+
+## Request a payment & software integration review
+
+Share your fleet size, destination country, VMS goals, and hardware protocol via the [BOHOL contact form](/contact). BOHOL can verify cabinet controller compatibility and OEM telemetry hooks, while SaaS SLAs, acquiring contracts, and local compliance remain finalized with your selected VMS and payment providers.

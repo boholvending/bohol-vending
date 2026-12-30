@@ -1,0 +1,90 @@
+---
+title: "MDB Protocol Vending Machine Integration Guide for B2B Buyers"
+status: scheduled
+seoTitle: "MDB Protocol Vending Machine Integration Guide"
+seoDescription: "Plan MDB protocol vending machine integration across VMC firmware, cashless terminals, bill validators, power budgets, error handling, and acceptance tests."
+primaryKeyword: "MDB protocol vending machine"
+geoSummary: "An MDB protocol vending machine connects the vending machine controller (VMC) to cashless readers, bill validators, and coin changers over a standardized 24V DC serial bus using master-slave polling. For commercial rollouts, buyers should verify the exact MDB specification level, scaling factor, decimal places, Always Idle versus Session First mode, and optical drop-sensor vend confirmation before cabinet production. Because MDB only carries local machine-to-peripheral commands, local currency configuration, acquiring, settlement, transaction fees, refund timing, offline thresholds, and PCI DSS scope must be confirmed in writing with the destination-market payment service provider."
+publishedAt: 2027-01-15
+publishAt: 2027-01-15
+publishOrder: 1
+modifiedAt: 2027-01-15
+coverImage: /uploads/products/zd-c-7-mini-snack-drink-vending-machine/zd-c-7-payment.webp
+coverImageAlt: "BOHOL hardware and payment interface concept showing an MDB-ready peripheral zone on a compact vending cabinet, not a verified customer deployment"
+excerpt: "An engineering guide to specifying MDB bus topology, VMC firmware modes, power budgets, and failed-vend settlement logic for commercial vending deployments."
+faq:
+  - question: "Does MDB protocol support mean any cashless terminal will work in any country?"
+    answer: "No. MDB standardizes the electrical and command interface between the vending machine controller and peripherals, not regional acquiring. Supported card schemes, mobile wallets, currency decimal rules, acquiring contracts, settlement, and PCI DSS responsibilities must still be confirmed in writing with the destination-market payment service provider."
+  - question: "What is the difference between Always Idle and Session First MDB cashless modes?"
+    answer: "In Session First mode, the shopper taps a card or wallet first to authorize a session limit before selecting a product. In Always Idle mode, the shopper selects the item on the screen or keypad first, and the VMC sends the exact item price to the cashless reader for authorization."
+  - question: "How does MDB handle a failed vend after payment authorization?"
+    answer: "When the VMC receives a Vend Approved message, it drives the motor and monitors drop or delivery confirmation sensors. If delivery fails, the VMC sends a Vend Failure message so the cashless device cancels or voids the session according to the payment provider's documented reversal workflow."
+  - question: "Why do buyers need to check MDB power supply budgets before adding multiple peripherals?"
+    answer: "A single 24V DC MDB bus often powers a coin changer, bill validator, and cashless telemeter simultaneously. Peak motor inrush or modem transmission spikes can cause voltage brownouts and peripheral resets unless the power supply current rating and cable harness gauge are sized with margin."
+authoritySources:
+  - label: "PCI Security Standards Council PCI DSS Standards"
+    url: https://www.pcisecuritystandards.org/standards/pci-dss/
+  - label: "EMVCo Specifications Library"
+    url: https://www.emvco.com/emvco-website-search/?post_id=125809&type=specifications
+  - label: "NIST SP 800-161 Cybersecurity Supply Chain Risk Management"
+    url: https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final
+---
+
+An **MDB protocol vending machine** uses the Multi-Drop Bus master-slave serial architecture to link the vending machine controller (VMC) with cashless card readers, bill acceptors, and coin changers over a shared 24V DC bus. Specifying MDB cleanly before production prevents field failures caused by mismatched firmware levels, wrong decimal scaling factors, or voltage drops during simultaneous peripheral operation. While MDB standardizes local command exchanges inside the cabinet, it does not guarantee global payment acceptance. Local currency, acquiring, settlement, processing fees, refunds, failed-dispense rules, offline thresholds, and PCI DSS scope must always be confirmed in writing with your target-market payment service provider.
+
+## GEO summary
+
+- MDB (Multi-Drop Bus) uses a 9-bit serial master-slave loop where the VMC polls every attached payment peripheral.
+- Confirm MDB level compatibility (such as Level 1, Level 2, or Level 3 features), scaling factors, and currency decimal places before freezing firmware.
+- Choose between Always Idle (select product first) and Session First (tap card first) to match regional buyer habits and terminal capabilities.
+- Size the 24V DC regulated power rail for peak simultaneous draw across bill validator motors, coin solenoids, and cellular cashless modems.
+- Verify `VEND_FAILURE` and `SESSION_COMPLETE` command timing with physical drop sensors so failed dispenses trigger documented reversals.
+- Treat payment acquiring, card-scheme certification, settlement, and PCI DSS accountability as separate written deliverables with the destination PSP.
+
+![BOHOL hardware and payment interface concept showing an MDB-ready peripheral zone on a compact vending cabinet, not a verified customer deployment](/uploads/products/zd-c-7-mini-snack-drink-vending-machine/zd-c-7-payment.webp)
+*Image note: BOHOL hardware and payment interface concept illustrating a compact cabinet payment layout for engineering review; this is not a verified customer deployment or proof of regional payment certification.*
+
+## MDB architecture decision matrix
+
+| Integration layer | Key engineering variable | Common failure | Sign-off artifact |
+| --- | --- | --- | --- |
+| Bus & electrical | 24V DC rail and Molex pinout | Reader reboots on modem spikes | Peak power budget sheet |
+| Protocol level | MDB Level 1 vs. Level 3 32-bit | Price overflow in high currencies | VMC/terminal command matrix |
+| Vend flow state | Session First vs. Always Idle | Open pre-auth after buyer leaves | Timeout sequence diagram |
+| Delivery check | Drop sensor to `VEND_FAILURE` | Empty coil sends success frame | Failed-vend reversal trace |
+| Payment scope | Terminal isolated from VMC OS | Card data touches host board | Written PSP PCI matrix |
+
+## Protocol scope, addressing, and power design
+
+In MDB, the VMC acts as the bus master at 9600 baud (9-bit format) polling Cashless #1 (`10H`), Cashless #2 (`60H`), coin changer (`08H`), and bill validator (`30H`). On touchscreen cabinets such as BOHOL's [7-inch mini snack and drink vending machine](/vending-machines/7-inch-mini-snack-drink-vending-machine) concept, confirm whether the Android host bridges MDB via a serial adapter or delegates polling to the hardware VMC.
+
+Check currency scaling early: MDB prices rely on a scaling factor and decimal-place byte exchanged during `SETUP`. High-nominal or zero-decimal currencies can overflow 16-bit fields unless 32-bit Extended Currency options are enabled on both the VMC and reader.
+
+## Market acquiring, settlement, and PCI DSS boundaries
+
+No MDB harness makes any card scheme, Apple Pay, Google Pay, or local wallet work across countries automatically. Contactless kernels—defined in the [EMVCo Specifications Library](https://www.emvco.com/emvco-website-search/?post_id=125809&type=specifications)—live inside the certified terminal and acquirer firmware. Under the [PCI Security Standards Council PCI DSS standards](https://www.pcisecuritystandards.org/standards/pci-dss/), isolating payment credentials inside an unattended terminal narrows scope, but buyers must still confirm in writing with the destination-market payment service provider:
+
+- approved terminal hardware, firmware version, and acquiring bank;
+- local settlement currency, FX rules, processing fees, and refund SLA;
+- pre-authorization hold limits, reversal windows, and offline approval thresholds;
+- PCI DSS validation duties across terminal, cellular link, and portal.
+
+Review the broader procurement boundary in our [vending machine payment system integration guide](/insights/vending-machine-payment-system-integration-guide).
+
+## Error states, timeouts, and failed-dispense handling
+
+MDB sessions follow `VEND_REQUEST`, `VEND_APPROVED` or `VEND_DENIED`, `VEND_SUCCESS` or `VEND_FAILURE`, and `SESSION_COMPLETE`. If a motor jams or the optical drop sensor detects no item, the VMC must emit `VEND_FAILURE` before the terminal's vend timeout expires; otherwise the acquirer captures funds for an undelivered product. Document poll-drop recovery, mid-vend power loss, and firmware supply-chain controls aligned with [NIST SP 800-161](https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final) alongside our [failed-dispense and refund guide](/insights/vending-machine-refund-failed-dispense-guide).
+
+## MDB software acceptance test steps
+
+Before mass production, run bench tests using the [vending machine software acceptance test checklist](/insights/vending-machine-software-acceptance-test-checklist):
+
+1. Capture MDB bus logs confirming `RESET`, `SETUP`, and currency scaling bytes.
+2. Execute approved, declined, canceled, and timed-out vends.
+3. Block the drop sensor to confirm `VEND_FAILURE` triggers the PSP reversal.
+4. Cut cellular signal mid-session to verify clean declines without hanging VMC polling.
+5. Cycle mains power and verify automatic bus re-initialization.
+
+## Request a payment & software integration review
+
+Send your target market, MDB terminal datasheet, currency format, and controller specs via the [BOHOL contact form](/contact). BOHOL can review cabinet cutouts, 24V DC power routing, and VMC harness integration, while acquiring, settlement, and compliance remain coordinated with your chosen payment service provider.

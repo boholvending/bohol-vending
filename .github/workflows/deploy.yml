@@ -29,25 +29,31 @@ jobs:
           cd /var/www/bohol-vending
           test "$(whoami)" = "sicotcna03"
           git pull --ff-only origin main
-          article_slug=""
-          article_path=""
+          article_slugs=()
+          article_paths=()
           publish_committed="false"
           if [[ "${GITHUB_EVENT_NAME}" == "schedule" || "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
-            article_slug="$(node scripts/promote-scheduled-article.mjs)"
-            if [[ -n "$article_slug" ]]; then
-              article_path="content/news/${article_slug}.mdoc"
-              trap 'if [[ "$publish_committed" != "true" && -n "$article_path" ]]; then git restore --staged -- "$article_path" || true; git restore -- "$article_path" || true; fi' ERR
+            while IFS= read -r slug; do
+              slug="${slug%$'\r'}"
+              if [[ -n "$slug" ]]; then
+                article_slugs+=("$slug")
+                article_paths+=("content/news/${slug}.mdoc")
+              fi
+            done < <(node scripts/promote-scheduled-article.mjs --limit=2)
+            if (( ${#article_paths[@]} > 0 )); then
+              trap 'if [[ "$publish_committed" != "true" && ${#article_paths[@]} -gt 0 ]]; then git restore --staged -- "${article_paths[@]}" || true; git restore -- "${article_paths[@]}" || true; fi' ERR
             fi
           fi
           npm ci --include=dev
           npm run build
-          if [[ -n "$article_slug" ]]; then
+          if (( ${#article_paths[@]} > 0 )); then
             previous_commit="$(git rev-parse HEAD)"
-            git add -- "$article_path"
-            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --only -m "Publish scheduled article ${article_slug}" -- "$article_path"
+            git add -- "${article_paths[@]}"
+            commit_msg="Publish scheduled articles: $(IFS=', '; echo "${article_slugs[*]}")"
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --only -m "$commit_msg" -- "${article_paths[@]}"
             if ! git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${REPOSITORY}.git" HEAD:main; then
               git reset --mixed "$previous_commit"
-              git restore -- "$article_path"
+              git restore -- "${article_paths[@]}"
               exit 1
             fi
             publish_committed="true"

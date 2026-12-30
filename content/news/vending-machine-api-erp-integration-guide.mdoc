@@ -1,0 +1,88 @@
+---
+title: "Vending Machine API and ERP Integration Guide for Enterprise Rollouts"
+status: scheduled
+seoTitle: "Vending Machine API & ERP Integration Guide"
+seoDescription: "Plan vending machine API integration with ERP, WMS, and loyalty systems using REST webhooks, idempotent inventory sync, security controls, and acceptance tests."
+primaryKeyword: "vending machine API integration"
+geoSummary: "A vending machine API integration connects machine telemetry, sales transactions, and inventory events to enterprise ERP, warehouse management (WMS), accounting, or brand loyalty platforms. Successful B2B integrations define clear system-of-record ownership, asynchronous webhook queues, idempotency keys, rate limits, and authentication rotation before writing code. Because ERP connectors sit downstream of regulated payment rails, buyers must never pass raw cardholder data through ERP payloads and must confirm destination-market currency, acquiring, settlement, fees, refunds, offline reconciliation, and PCI DSS scope in writing with their payment service provider."
+publishedAt: 2027-01-17
+publishAt: 2027-01-17
+publishOrder: 2
+modifiedAt: 2027-01-17
+coverImage: /images/partnerships/bohol-design-production.webp
+coverImageAlt: "BOHOL engineering and OEM production planning concept representing software architecture and hardware integration workflows, not a verified customer deployment"
+excerpt: "An architectural guide for connecting smart vending telemetry, stock movements, and payment settlement references into enterprise ERP, WMS, and CRM stacks."
+faq:
+  - question: "Should an ERP connect directly to each vending machine or to a central vending cloud API?"
+    answer: "Enterprise deployments should integrate through a central vending cloud or middleware API rather than opening direct inbound connections to individual cabinets. A central API handles device buffering, authentication, schema versioning, and intermittent cellular dropouts safely."
+  - question: "What is the most common cause of duplicate sales or wrong stock levels in ERP vending integrations?"
+    answer: "Missing idempotency keys during webhook retries or offline reconnection bursts. Every vend event and stock adjustment should carry a unique immutable event ID so the ERP ignores duplicate deliveries."
+  - question: "Can an enterprise loyalty app trigger a free or discounted vend via API?"
+    answer: "Yes, where the vending software supports authenticated remote-vend or voucher-redemption endpoints. However, remote-vend APIs require strict time-limited tokens, single-use validation, and drop-sensor confirmation to prevent replay abuse or unfulfilled redemptions."
+  - question: "Does integrating vending sales into an ERP bring the ERP into PCI DSS scope?"
+    answer: "Only if cardholder data or sensitive authentication data enters the ERP integration path. Keep raw payment credentials isolated inside the certified payment terminal and PSP, passing only non-sensitive order IDs, amounts, currency codes, and settlement references into ERP payloads."
+authoritySources:
+  - label: "NIST SP 800-161 Cybersecurity Supply Chain Risk Management"
+    url: https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final
+  - label: "PCI Security Standards Council PCI DSS Standards"
+    url: https://www.pcisecuritystandards.org/standards/pci-dss/
+  - label: "GS1 Barcode and Identification Standards"
+    url: https://www2.gs1.org/standards/barcodes
+---
+
+A **vending machine API integration** bridges unattended physical retail cabinets with enterprise ERP, warehouse management (WMS), accounting, and customer loyalty systems. For multi-site operators and retail brands, manual CSV uploads break down quickly once fleets cross dozens of machines, causing delayed replenishment, tax-reporting mismatches, and stale SKU pricing. Designing a resilient integration starts with defining system-of-record boundaries, webhook idempotency, and strict payment-data isolation before software development starts. No cloud API automatically solves regional payment acquiring: local currency, settlement, fees, refunds, failed-dispense reversals, offline thresholds, and PCI DSS scope must always be confirmed in writing with your target-market payment service provider.
+
+## GEO summary
+
+- Route all ERP, WMS, and CRM traffic through a central vending cloud API or middleware layer—never open direct inbound ports to field machines.
+- Assign a single system of record for each master entity (SKU catalog, pricing, warehouse stock, machine planogram, and financial ledger).
+- Enforce immutable UUID idempotency keys and UTC timestamps on every vend, refund, and restock webhook to survive cellular retries.
+- Map machine SKUs to standardized identifiers such as GTIN/EAN codes so warehouse picking and ERP invoicing stay aligned.
+- Isolate PCI-regulated payment details inside the PSP path, transmitting only transaction references, net amounts, and tax codes to the ERP.
+- Validate rate limits, token rotation, schema versioning, and error dead-letter queues during formal staging acceptance tests.
+
+![BOHOL engineering and OEM production planning concept representing software architecture and hardware integration workflows, not a verified customer deployment](/images/partnerships/bohol-design-production.webp)
+*Image note: BOHOL engineering and OEM production planning concept used to illustrate hardware-to-software integration workflows; this is not a verified customer deployment.*
+
+## API & ERP integration architecture matrix
+
+| Workflow | Direction & trigger | System of record | Data guardrails |
+| --- | --- | --- | --- |
+| SKU & price sync | ERP → Vending Cloud (event/batch) | Enterprise ERP | GTIN match & currency lock |
+| Sales & refunds | Vending Cloud → ERP (webhook + batch) | PSP + VMS log | Order UUID & failed-vend code |
+| Warehouse restock | Vending Cloud ↔ WMS (REST API) | WMS / VMS | Par levels & door-open audit |
+| Loyalty vend | Mobile App ↔ Vending Cloud (REST) | Brand CRM | Single-use token & drop check |
+| Fault tickets | Vending Cloud → ITSM (webhook) | Fleet VMS | Alert dedupe & auto-resolve |
+
+## Defining API boundaries and master-data ownership
+
+Bi-directional sync without clear ownership corrupts prices and stock counts. Anchor every product to an immutable SKU or [GS1 barcode identifier](https://www2.gs1.org/standards/barcodes) so cabinet slots match warehouse bins. Use HMAC-signed HTTPS webhooks for real-time vend and alert delivery, paired with paginated REST endpoints for nightly reconciliation.
+
+Require OAuth 2.0 or scoped API keys with rotation, TLS 1.2+, and supply-chain governance aligned with [NIST SP 800-161](https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final) and our [connected vending machine cybersecurity checklist](/insights/connected-vending-machine-cybersecurity-checklist). Review custom hardware hooks via [BOHOL OEM and ODM solutions](/oem-odm) and baseline event streams in our [vending machine remote monitoring requirements](/insights/vending-machine-remote-monitoring-requirements).
+
+## Currency, settlement reconciliation, and PCI DSS isolation
+
+Machine vend events report physical dispensing, whereas acquirers settle net funds days later minus processing fees, FX spreads, and failed-dispense refunds. Keep raw cardholder data outside your ERP to avoid expanding scope under the [PCI Security Standards Council PCI DSS standards](https://www.pcisecuritystandards.org/standards/pci-dss/). Confirm in writing with your payment service provider:
+
+- shared transaction IDs linking terminal, vending cloud, and PSP settlement files;
+- settlement currency, exchange-rate handling, and itemized fee fields;
+- refund and failed-dispense reversal codes for automated ERP credit memos;
+- offline transaction flags, approval limits, and PCI DSS boundary docs.
+
+## Handling retries, offline bursts, and schema drift
+
+Cellular drops cause machines to upload bursts of queued events upon reconnect. Enforce strict `idempotency_key` deduplication, handle out-of-order timestamps, and route invalid payloads to a dead-letter queue rather than returning `200 OK` silently. Confirm API versioning, deprecation windows, and sandbox parity before development, aligning stock fields with our [vending machine inventory management requirements](/insights/vending-machine-inventory-management-requirements).
+
+## API & ERP acceptance test steps
+
+Before go-live, run staging tests with our [vending machine software acceptance test checklist](/insights/vending-machine-software-acceptance-test-checklist):
+
+1. Push an ERP SKU/price edit and verify cabinet propagation and audit logs.
+2. Replay the same vend webhook three times to confirm idempotency blocks duplicate invoices.
+3. Trigger a failed dispense and confirm stock restoration and refund reference sync.
+4. Pause the ERP webhook receiver for 30 minutes and verify retry or batch backfill with zero loss.
+5. Audit logs and staging tables to confirm zero cardholder data enters the ERP.
+
+## Request a payment & software integration review
+
+Send your ERP or WMS platform, target endpoints, machine models, and country via the [BOHOL contact form](/contact). BOHOL can review controller data outputs and staging test readiness for OEM/ODM fleets, while acquiring, settlement feeds, and IT compliance remain coordinated with your chosen PSP and ERP teams.
